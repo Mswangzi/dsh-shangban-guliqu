@@ -783,7 +783,8 @@ window.__ModuleLoader__.load({
         .ssgl-settings { max-height: calc(100vh - var(--dsh-frame-top-clearance, 0px) - 98px); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .ssgl-root *, .ssgl-root *::before, .ssgl-root *::after {
+        .ssgl-root *, .ssgl-root *::before, .ssgl-root *::after,
+        .ssgl-popover, .ssgl-popover *, .ssgl-popover *::before, .ssgl-popover *::after {
           animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
         }
       }
@@ -792,7 +793,7 @@ window.__ModuleLoader__.load({
         .ssgl-livedot { box-shadow: none; }
       }
 
-      /* Composer-dock bar and settings dialog. The bar lives in the flow below the
+      /* Composer-dock bar and settings dropdown card. The bar lives in the flow below the
          composer and shrinks/wraps with the available dock width instead of covering it. */
       .ssgl-root {
         position: static;
@@ -863,25 +864,37 @@ window.__ModuleLoader__.load({
         margin-top: 4px; padding: 0 4px; color: var(--dsw-alias-label-secondary);
         font-size: 10.5px; line-height: 1.45; text-align: center;
       }
-      .ssgl-dialog {
-        position: fixed; inset: 0; margin: auto; padding: 0;
-        width: min(380px, calc(100vw - 24px)); max-width: calc(100vw - 24px);
-        max-height: calc(100dvh - 24px); height: fit-content;
+      /* Settings opens as a dropdown card anchored below its tune button. */
+      @keyframes ssgl-drop {
+        from { opacity: 0; transform: translateY(-6px) scale(.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .ssgl-popover {
+        position: fixed; z-index: 60; box-sizing: border-box;
+        width: min(384px, calc(100vw - 24px)); max-width: calc(100vw - 24px);
         color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1);
-        border: 1px solid var(--dsw-alias-border-l2); border-radius: 18px;
-        box-shadow: 0 24px 72px var(--dsw-alias-bg-mask-3);
+        border: 1px solid var(--dsw-alias-border-l2); border-radius: 16px;
+        box-shadow: 0 16px 44px var(--dsw-alias-bg-mask-1), 0 2px 10px var(--dsw-alias-bg-mask-2);
         font-family: inherit; font-size: 13px; line-height: 1.4; text-align: left;
-        overflow: hidden; overscroll-behavior: contain;
+        overflow: visible; pointer-events: auto;
+        transform-origin: top right; animation: ssgl-drop .16s ease-out;
       }
-      .ssgl-dialog:not([open]) { display: none; }
-      .ssgl-dialog::backdrop { background: var(--dsw-alias-bg-mask-1, rgba(0, 0, 0, .36)); }
-      .ssgl-dialog-inner {
-        max-height: calc(100dvh - 26px); overflow-y: auto; overscroll-behavior: contain; padding: 16px;
+      .ssgl-popover::before {
+        content: ''; position: absolute; z-index: 2; top: -6px;
+        left: calc(var(--ssgl-arrow-left, 24px) - 6px);
+        width: 11px; height: 11px; box-sizing: border-box;
+        background: var(--dsw-alias-bg-layer-1);
+        border-left: 1px solid var(--dsw-alias-border-l2);
+        border-top: 1px solid var(--dsw-alias-border-l2);
+        border-top-left-radius: 2px; transform: rotate(45deg);
       }
-      .ssgl-dialog *, .ssgl-dialog *::before, .ssgl-dialog *::after { box-sizing: border-box; }
-      .ssgl-dialog .ssgl-form { gap: 12px; }
-      .ssgl-dialog .ssgl-btn--primary { padding: 8px 14px; }
-      .ssgl-dialog .ssgl-warning { margin-bottom: 10px; }
+      .ssgl-popover-inner {
+        max-height: inherit; overflow-y: auto; overscroll-behavior: contain; padding: 16px; border-radius: inherit;
+      }
+      .ssgl-popover *, .ssgl-popover *::before, .ssgl-popover *::after { box-sizing: border-box; }
+      .ssgl-popover .ssgl-form { gap: 12px; }
+      .ssgl-popover .ssgl-btn--primary { padding: 8px 14px; }
+      .ssgl-popover .ssgl-warning { margin-bottom: 10px; }
 
       /* Windows desktop: stay entirely inside the 40px caption strip, between the
          built-in 应用/编辑 menu and the native window controls. Never below it. */
@@ -899,8 +912,13 @@ window.__ModuleLoader__.load({
         flex: none;
         align-items: flex-start;
         justify-content: flex-start;
+        /* This box spans the whole gap between the menu and the window
+           controls, so it must NOT claim a no-drag region: that would make
+           the blank titlebar area to the right of the content undraggable.
+           Stay pointer-events:none and let the blank area fall through to
+           DSH's titlebar drag layer. Only the content row below opts out
+           with no-drag to keep its buttons and tooltips clickable. */
         pointer-events: none;
-        -webkit-app-region: no-drag;
         container-type: inline-size;
       }
       .ssgl-topbar {
@@ -1082,6 +1100,7 @@ window.__ModuleLoader__.load({
       const [errorKey, setErrorKey] = React.useState(null);
       const [persistWarning, setPersistWarning] = React.useState(false);
       const [amountsHidden, setAmountsHidden] = React.useState(function () { return readStorage(AMOUNT_VISIBLE_KEY) === '0'; });
+      const [popoverPos, setPopoverPos] = React.useState(null);
       const [, bumpLocale] = React.useState(0);
       const salaryRef = React.useRef(null);
       const workStartRef = React.useRef(null);
@@ -1089,7 +1108,7 @@ window.__ModuleLoader__.load({
       const lunchStartRef = React.useRef(null);
       const lunchEndRef = React.useRef(null);
       const settingsBtnRef = React.useRef(null);
-      const dialogRef = React.useRef(null);
+      const panelRef = React.useRef(null);
       const restoreFocus = React.useRef(false);
 
       const snapshot = locale.getSnapshot ? locale.getSnapshot() : locale.getLocale();
@@ -1114,24 +1133,54 @@ window.__ModuleLoader__.load({
 
       React.useEffect(function () {
         if (view !== 'settings') return undefined;
-        const dialog = dialogRef.current;
-        if (dialog !== null) {
-          if (typeof dialog.showModal === 'function') {
-            if (!dialog.open) {
-              try {
-                dialog.showModal();
-              } catch (error) {
-                dialog.setAttribute('open', '');
-              }
-            }
-          } else {
-            dialog.setAttribute('open', '');
-          }
-        }
+        const position = function () {
+          const trigger = settingsBtnRef.current;
+          if (trigger === null) return;
+          const rect = trigger.getBoundingClientRect();
+          const viewportWidth = window.innerWidth;
+          const viewportHeight = window.innerHeight;
+          const width = Math.max(0, Math.min(384, viewportWidth - 24));
+          let left = Math.round(rect.right - width);
+          left = Math.max(12, Math.min(left, viewportWidth - width - 12));
+          const top = Math.round(rect.bottom + 8);
+          const maxHeight = Math.max(120, viewportHeight - top - 12);
+          const arrowLeft = Math.max(18, Math.min(width - 18, Math.round(rect.left + rect.width / 2 - left)));
+          setPopoverPos({ left: left, top: top, width: width, maxHeight: maxHeight, arrowLeft: arrowLeft });
+        };
+        position();
+        window.addEventListener('resize', position);
+        return function () { window.removeEventListener('resize', position); };
+      }, [view]);
+
+      React.useEffect(function () {
+        if (view !== 'settings') return undefined;
         const id = window.setTimeout(function () {
           if (salaryRef.current !== null) salaryRef.current.focus();
         }, 30);
         return function () { window.clearTimeout(id); };
+      }, [view]);
+
+      React.useEffect(function () {
+        if (view !== 'settings') return undefined;
+        function onPointerDown(event) {
+          const panel = panelRef.current;
+          const trigger = settingsBtnRef.current;
+          if (panel !== null && panel.contains(event.target)) return;
+          if (trigger !== null && trigger.contains(event.target)) return;
+          closeSettings(false);
+        }
+        function onKeyDown(event) {
+          if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeSettings();
+        }
+        document.addEventListener('pointerdown', onPointerDown, true);
+        document.addEventListener('keydown', onKeyDown, true);
+        return function () {
+          document.removeEventListener('pointerdown', onPointerDown, true);
+          document.removeEventListener('keydown', onKeyDown, true);
+        };
       }, [view]);
 
       React.useEffect(function () {
@@ -1168,12 +1217,18 @@ window.__ModuleLoader__.load({
         setView('settings');
       }
 
-      function closeSettings() {
-        restoreFocus.current = true;
+      function closeSettings(shouldRestoreFocus) {
+        restoreFocus.current = shouldRestoreFocus !== false;
         setDraft(null);
         setErrorKey(null);
+        setPopoverPos(null);
         setView('card');
         setNow(new Date());
+      }
+
+      function toggleSettings() {
+        if (view === 'settings') closeSettings();
+        else openSettings();
       }
 
       function chooseMode(mode) {
@@ -1240,6 +1295,7 @@ window.__ModuleLoader__.load({
         }
         setErrorKey(null);
         setDraft(null);
+        setPopoverPos(null);
         restoreFocus.current = true;
         setView('card');
       }
@@ -1289,7 +1345,7 @@ window.__ModuleLoader__.load({
         : t('action.settings');
       const calendarNote = calendarStale ? t('calendar.stale') : null;
 
-      let dialog = null;
+      let popover = null;
       if (view === 'settings' && draft !== null) {
         const weekIsDouble = isDoubleWeekFor(dateKeyOf(now), draft);
         const invalidFields = [];
@@ -1317,17 +1373,26 @@ window.__ModuleLoader__.load({
           }, t(MODE_LABELS[mode]));
         });
 
-        dialog = h('dialog', {
-          ref: dialogRef,
-          className: 'ssgl-dialog',
+        const popoverStyle = popoverPos === null
+          ? { visibility: 'hidden' }
+          : {
+              left: popoverPos.left + 'px',
+              top: popoverPos.top + 'px',
+              width: popoverPos.width + 'px',
+              maxHeight: popoverPos.maxHeight + 'px',
+              '--ssgl-arrow-left': popoverPos.arrowLeft + 'px',
+            };
+
+        popover = h('div', {
+          ref: panelRef,
+          className: 'ssgl-popover',
           id: 'ssgl-settings-dialog',
+          role: 'dialog',
+          'aria-modal': 'false',
           'aria-labelledby': 'ssgl-settings-title',
-          onCancel: function (event) {
-            event.preventDefault();
-            closeSettings();
-          },
+          style: popoverStyle,
         },
-          h('div', { className: 'ssgl-dialog-inner' },
+          h('div', { className: 'ssgl-popover-inner' },
             h('div', { className: 'ssgl-settings-head' },
               h('div', { className: 'ssgl-settings-title' },
                 h(Coin, { size: 25 }),
@@ -1513,12 +1578,12 @@ window.__ModuleLoader__.load({
         ref: settingsBtnRef,
         type: 'button',
         className: 'ssgl-iconbtn ssgl-top-settings',
-        title: settingsTitle,
-        'aria-label': t('action.openSettings'),
         'aria-haspopup': 'dialog',
         'aria-expanded': view === 'settings',
         'aria-controls': 'ssgl-settings-dialog',
-        onClick: openSettings,
+        title: view === 'settings' ? t('action.closeSettings') : settingsTitle,
+        'aria-label': view === 'settings' ? t('action.closeSettings') : t('action.openSettings'),
+        onClick: toggleSettings,
       }, h(Glyph, { name: 'tune', size: 18 }));
       const progressBar = h('div', {
         className: 'ssgl-progress-line',
@@ -1570,7 +1635,7 @@ window.__ModuleLoader__.load({
               progressBar
             )
           ),
-          dialog
+          popover
         );
       }
 
@@ -1622,7 +1687,7 @@ window.__ModuleLoader__.load({
             ? h('div', { className: 'ssgl-bar-notice', role: 'status' }, calendarNote)
             : null
         ),
-        dialog
+        popover
       );
     }
 
