@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Workday Cheer",
-    "description": "On Windows Desktop, shows today's earnings, the time left until work ends, and the next holiday in the empty middle of the DSH title bar. It stays inside the title bar and does not cover chat content; secondary details drop out when the window is narrower. Use the settings button on the strip to set your monthly salary, weekend schedule (two days off, one day off, or alternating weeks), work hours, and lunch break. The amount has two decimal places and refreshes once per second to avoid the visual flicker of fast-scrolling digits. Includes China's State Council 2026–2027 holiday and make-up workday schedule; settings stay on this device."
+    "description": "On Windows Desktop, shows today's earnings, the time left until work ends, and the next holiday in the empty middle of the DSH title bar. It stays inside the title bar and does not cover chat content; secondary details drop out when the window is narrower. Click anywhere on the displayed strip to open a settings card below it and set your monthly salary, weekend schedule (two days off, one day off, or alternating weeks), work hours, and lunch break. The amount has two decimal places and refreshes once per second to avoid the visual flicker of fast-scrolling digits. Includes China's State Council 2026–2027 holiday and make-up workday schedule; settings stay on this device."
   }
 }

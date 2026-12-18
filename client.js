@@ -931,13 +931,29 @@ window.__ModuleLoader__.load({
         max-width: 100%;
         height: 32px;
         min-width: 0;
+        margin: 0;
         padding: 0 4px;
         overflow: hidden;
+        appearance: none;
+        -webkit-appearance: none;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
         color: var(--dsw-alias-label-primary);
+        font-family: inherit;
         font-size: 13px;
         line-height: 1.2;
+        text-align: left;
+        cursor: pointer;
         pointer-events: auto;
         -webkit-app-region: no-drag;
+        transition: background .15s ease;
+      }
+      .ssgl-topbar:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent); }
+      .ssgl-topbar:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -1px; }
+      .ssgl-sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
       }
       .ssgl-top-moneygroup { display: inline-flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; flex: none; }
       .ssgl-top-label { display: inline-flex; align-items: center; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
@@ -973,7 +989,6 @@ window.__ModuleLoader__.load({
       .ssgl-top-fact.ssgl-fact--time svg { color: var(--dsw-alias-state-success-primary); }
       .ssgl-top-fact.ssgl-fact--holiday svg { color: var(--dsw-alias-state-done-primary); }
       .ssgl-top-fact.ssgl-fact--date svg { color: var(--dsw-alias-state-business-primary); }
-      .ssgl-top .ssgl-top-settings { flex: none; width: 24px; height: 24px; }
       .ssgl-top .ssgl-progress-line { display: none; }
       @container (max-width: 600px) { .ssgl-top-label { display: none; } }
       @container (max-width: 520px) { .ssgl-top-date { display: none; } }
@@ -1574,10 +1589,10 @@ window.__ModuleLoader__.load({
         );
       }
 
-      const settingsButton = h('button', {
+      const dockSettingsButton = h('button', {
         ref: settingsBtnRef,
         type: 'button',
-        className: 'ssgl-iconbtn ssgl-top-settings',
+        className: 'ssgl-iconbtn',
         'aria-haspopup': 'dialog',
         'aria-expanded': view === 'settings',
         'aria-controls': 'ssgl-settings-dialog',
@@ -1605,7 +1620,16 @@ window.__ModuleLoader__.load({
             'data-phase': day.phase,
           },
             h('style', null, CSS),
-            h('div', { className: 'ssgl-topbar' },
+            h('button', {
+              ref: settingsBtnRef,
+              type: 'button',
+              className: 'ssgl-topbar',
+              title: view === 'settings' ? t('action.closeSettings') : settingsTitle,
+              'aria-haspopup': 'dialog',
+              'aria-expanded': view === 'settings',
+              'aria-controls': 'ssgl-settings-dialog',
+              onClick: toggleSettings,
+            },
               amountsHidden ? null : h(Coin, { size: 20 }),
               amountsHidden ? null : h('span', { className: 'ssgl-top-moneygroup', title: moneyTitle },
                 h('span', { className: 'ssgl-top-label' },
@@ -1631,8 +1655,8 @@ window.__ModuleLoader__.load({
                   h('span', null, displayDate)
                 )
               ),
-              settingsButton,
-              progressBar
+              progressBar,
+              h('span', { className: 'ssgl-sr-only' }, ' · ' + (view === 'settings' ? t('action.closeSettings') : t('action.openSettings')))
             )
           ),
           popover
@@ -1662,7 +1686,7 @@ window.__ModuleLoader__.load({
                 )
               ),
               h('div', { className: 'ssgl-bar-spacer' }),
-              settingsButton
+              dockSettingsButton
             ),
             h('div', { className: 'ssgl-facts' },
               h('span', { className: 'ssgl-fact ssgl-fact--time' },
