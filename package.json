@@ -1,0 +1,57 @@
+{
+  "name": "mswangzi-dsh-shangban-guliqu",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "上班鼓励器：在 Windows 版 DSH 顶部标题栏显示今日累计收入、距下班时间、下一个法定节假日和当天日期，可设置月薪、双休/单休/大小周与工作时间。",
+  "license": "MIT",
+  "author": "Mswangzi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mswangzi/dsh-shangban-guliqu.git"
+  },
+  "homepage": "https://github.com/Mswangzi/dsh-shangban-guliqu#readme",
+  "bugs": {
+    "url": "https://github.com/Mswangzi/dsh-shangban-guliqu/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "salary",
+    "workday",
+    "titlebar"
+  ],
+  "scripts": {
+    "test": "node --test tests/logic.test.cjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

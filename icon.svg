@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="sbgl-coin" x1="8" y1="6" x2="27" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD36B"/>
+      <stop offset="1" stop-color="#F5A623"/>
+    </linearGradient>
+  </defs>
+  <circle cx="17" cy="19" r="11.2" fill="url(#sbgl-coin)" stroke="#D88412" stroke-width="1.3"/>
+  <path d="M12.9 12.4 17 17.7l4.1-5.3M17 17.7v8M13.4 19.8h7.2M13.4 22.6h7.2" fill="none" stroke="#FFF9E8" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m28.6 4.8 1 3.1 3.1 1-3.1 1-1 3.1-1-3.1-3.1-1 3.1-1Z" fill="#3FBF88"/>
+  <circle cx="30.1" cy="17.3" r="1.45" fill="#7C5CFA"/>
+</svg>
