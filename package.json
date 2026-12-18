@@ -37,7 +37,9 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "screenshots.json",
+    "screenshots"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.3"
